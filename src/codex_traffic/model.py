@@ -44,4 +44,3 @@ class Board:
 
     def dict(self) -> dict[str, Any]:
         return asdict(self)
-

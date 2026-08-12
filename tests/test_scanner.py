@@ -7,6 +7,7 @@ from codex_traffic.scanner import (
     COMMAND_ALLOWLIST,
     discover_repositories,
     has_open_handles,
+    open_handle_state,
     physical,
     run_readonly,
     scan,
@@ -59,3 +60,52 @@ def test_allowlist_has_no_destructive_commands(tmp_path: Path) -> None:
     with pytest.raises(ValueError):
         run_readonly(["git", "reset", "--hard"], tmp_path)
 
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        ["git", "branch", "-D", "feature"],
+        ["git", "stash", "clear"],
+        ["git", "worktree", "remove", "linked"],
+        ["gh", "repo", "delete", "owner/repo"],
+        ["lsof", "-t", "/tmp"],
+    ],
+)
+def test_complete_command_shapes_reject_destructive_or_unbounded_modes(
+    tmp_path: Path, command: list[str]
+) -> None:
+    with pytest.raises(ValueError):
+        run_readonly(command, tmp_path)
+
+
+def test_canonical_root_is_always_protected(tmp_path: Path) -> None:
+    repo = repository(tmp_path)
+    board = scan([repo])
+    canonical = next(item for item in board.checkouts if "canonical" in item.classifications)
+    assert (
+        "canonical checkout is a protected repository root" in canonical.unmet_cleanup_prerequisites
+    )
+
+
+def test_nested_repo_discovery_is_bounded_and_deduplicated(tmp_path: Path) -> None:
+    nested = tmp_path / "group" / "project"
+    nested.parent.mkdir()
+    nested.mkdir()
+    git(nested, "init", "-b", "main")
+    git(nested, "config", "user.email", "test@example.com")
+    git(nested, "config", "user.name", "Test")
+    (nested / "README").write_text("one\n")
+    git(nested, "add", "README")
+    git(nested, "commit", "-m", "initial")
+    repos, _ = discover_repositories([tmp_path])
+    assert nested.resolve() in repos
+    board = scan([tmp_path])
+    assert len({item.physical_path for item in board.checkouts}) == len(board.checkouts)
+
+
+def test_missing_lsof_is_unknown_not_clean(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setattr(
+        "codex_traffic.scanner.run_readonly",
+        lambda command, cwd: subprocess.CompletedProcess(command, 127, "", "missing"),
+    )
+    assert open_handle_state(tmp_path) is None

@@ -22,7 +22,7 @@ The local interface binds to `127.0.0.1:8765` by default. Its `/api/board` endpo
 - `repo PATH`: inspect one repository plus read-only GitHub PR/check/review state.
 - `reviews THREADS.json`: map exported Codex parent/child threads and flag near-duplicate reviews.
 - `worktrees`: focus on checkout classifications.
-- `plan-cleanup`: write a SHA-256-hashed, non-executable manifest with every unmet prerequisite.
+- `plan-cleanup`: write a SHA-256-hashed, non-executable manifest with every unmet prerequisite. Version 1 always emits `eligible: false`; `advisory_candidate` is informational only.
 - `export`: emit deterministic JSON, Markdown, or a `codex-ops-event/v1` event.
 - `serve`: host the compact read-only board locally.
 
@@ -44,4 +44,3 @@ uv pip install --python .venv/bin/python -e '.[dev]'
 .venv/bin/pytest
 .venv/bin/python -m build
 ```
-
