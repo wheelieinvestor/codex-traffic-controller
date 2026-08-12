@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "codex-traffic-controller"
+version = "0.1.0"
+description = "Read-only worktree and Codex review traffic intelligence"
+readme = "README.md"
+requires-python = ">=3.12"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["build>=1.2", "mypy>=1.11", "pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+codex-traffic = "codex_traffic.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/codex_traffic"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+

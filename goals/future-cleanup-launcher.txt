@@ -1,0 +1,2 @@
+Read goals/future-cleanup-goal.md completely. Treat it as the authoritative goal, but remain read-only until a fresh scan is complete and I explicitly approve each exact cleanup target. A prior manifest is never authorization.
+
